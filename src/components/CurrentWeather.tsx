@@ -10,6 +10,7 @@ import {
 import { useCountUp } from "../hooks/useCountUp";
 import WeatherIcon from "./WeatherIcon";
 import StatCard, { icons } from "./StatCard";
+import LocalTime from "./LocalTime";
 
 interface Props {
   place: Place;
@@ -35,6 +36,9 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
           </h1>
           <div className="mt-0.5 text-[15px] text-white/75">
             {[place.admin1, place.country].filter(Boolean).join(", ")}
+          </div>
+          <div className="mt-1 text-[14px] font-medium text-white/70">
+            <LocalTime timezone={forecast.timezone} />
           </div>
           <div className="my-2 flex items-start text-[clamp(88px,17vw,150px)] font-extralight leading-none tracking-tighter drop-shadow-[0_4px_24px_rgba(0,0,0,0.25)]">
             {Math.round(animated)}
