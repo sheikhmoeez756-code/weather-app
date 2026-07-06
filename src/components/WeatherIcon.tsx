@@ -1,16 +1,25 @@
+import type { CSSProperties } from "react";
 import type { WeatherGroup } from "../lib/weatherCodes";
 
 interface Props {
   group: WeatherGroup;
   isDay?: boolean;
   size?: number;
+  /** Enable subtle motion. Off for the many small list icons (calm + cheap). */
+  animate?: boolean;
 }
 
 /**
- * A compact set of hand-drawn SVG weather icons. Kept dependency-free so the
- * bundle stays small and the icons inherit crisp rendering at any size.
+ * A compact set of hand-drawn SVG weather icons. Dependency-free so the bundle
+ * stays small and they render crisply at any size. With `animate`, the sun's
+ * rays rotate, clouds drift, and precipitation falls.
  */
-export default function WeatherIcon({ group, isDay = true, size = 64 }: Props) {
+export default function WeatherIcon({
+  group,
+  isDay = true,
+  size = 64,
+  animate = false,
+}: Props) {
   const common = {
     width: size,
     height: size,
@@ -18,9 +27,10 @@ export default function WeatherIcon({ group, isDay = true, size = 64 }: Props) {
     fill: "none",
     style: { display: "block", overflow: "visible" as const, flex: "none" },
   };
+  const anim = (a: string): CSSProperties => (animate ? { animation: a } : {});
 
-  const cloud = (fill: string) => (
-    <g>
+  const cloud = (fill: string, drift = true) => (
+    <g style={drift ? anim("wx-drift 5s ease-in-out infinite") : undefined}>
       <circle cx="22" cy="34" r="9.5" fill={fill} />
       <circle cx="34" cy="28" r="12.5" fill={fill} />
       <circle cx="45" cy="34" r="8.5" fill={fill} />
@@ -30,25 +40,32 @@ export default function WeatherIcon({ group, isDay = true, size = 64 }: Props) {
 
   const sun = (cx: number, cy: number, r: number) => (
     <g>
-      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-        <line
-          key={a}
-          x1={cx}
-          y1={cy - r - 4}
-          x2={cx}
-          y2={cy - r - 8.5}
-          stroke="#FFD66B"
-          strokeWidth={3}
-          strokeLinecap="round"
-          transform={`rotate(${a} ${cx} ${cy})`}
-        />
-      ))}
+      <g
+        style={{
+          transformOrigin: `${cx}px ${cy}px`,
+          ...anim("wx-spin 26s linear infinite"),
+        }}
+      >
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+          <line
+            key={a}
+            x1={cx}
+            y1={cy - r - 4}
+            x2={cx}
+            y2={cy - r - 8.5}
+            stroke="#FFD66B"
+            strokeWidth={3}
+            strokeLinecap="round"
+            transform={`rotate(${a} ${cx} ${cy})`}
+          />
+        ))}
+      </g>
       <circle cx={cx} cy={cy} r={r} fill="#FFD66B" />
     </g>
   );
 
   const moon = (cx: number, cy: number, r: number) => {
-    const maskId = `moon-${cx}-${cy}`;
+    const maskId = `moon-${cx}-${cy}-${size}`;
     return (
       <g>
         <mask id={maskId}>
@@ -62,7 +79,7 @@ export default function WeatherIcon({ group, isDay = true, size = 64 }: Props) {
 
   const drops = (
     <g>
-      {[22, 33, 44].map((x) => (
+      {[22, 33, 44].map((x, i) => (
         <line
           key={x}
           x1={x}
@@ -72,6 +89,7 @@ export default function WeatherIcon({ group, isDay = true, size = 64 }: Props) {
           stroke="#9CD1FF"
           strokeWidth={3}
           strokeLinecap="round"
+          style={anim(`wx-drop 1.3s ${i * 0.38}s linear infinite`)}
         />
       ))}
     </g>
@@ -79,8 +97,15 @@ export default function WeatherIcon({ group, isDay = true, size = 64 }: Props) {
 
   const flakes = (
     <g>
-      {[22, 33, 44].map((x) => (
-        <circle key={x} cx={x} cy={51} r={2.4} fill="#EAF3FC" />
+      {[22, 33, 44].map((x, i) => (
+        <circle
+          key={x}
+          cx={x}
+          cy={51}
+          r={2.4}
+          fill="#EAF3FC"
+          style={anim(`wx-drop 1.9s ${i * 0.55}s linear infinite`)}
+        />
       ))}
     </g>
   );

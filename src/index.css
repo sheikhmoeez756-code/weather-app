@@ -25,3 +25,145 @@ body {
   background: rgba(255, 255, 255, 0.25);
   border-radius: 3px;
 }
+
+/* ── Frosted-glass surface: brighter fill, top highlight, floating shadow ── */
+.glass {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.07)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 10px 34px rgba(8, 15, 34, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* ── Ambient / motion keyframes ─────────────────────────────────────────── */
+@keyframes wx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wx-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+@keyframes wx-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes wx-cloud-across {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(130vw);
+  }
+}
+@keyframes wx-rain {
+  0% {
+    transform: translateY(-12vh);
+  }
+  100% {
+    transform: translateY(112vh);
+  }
+}
+@keyframes wx-snow {
+  0% {
+    transform: translateY(-6vh) translateX(0);
+  }
+  50% {
+    transform: translateY(50vh) translateX(22px);
+  }
+  100% {
+    transform: translateY(106vh) translateX(-8px);
+  }
+}
+@keyframes wx-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes wx-drop {
+  0% {
+    transform: translateY(-3px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+}
+@keyframes wx-sun-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.8;
+  }
+}
+@keyframes wx-flash {
+  0%,
+  92%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  93%,
+  95% {
+    opacity: 0.5;
+  }
+}
+@keyframes wx-shoot {
+  0% {
+    transform: translate(0, 0) rotate(28deg);
+    opacity: 0;
+  }
+  6%,
+  14% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    transform: translate(240px, 128px) rotate(28deg);
+    opacity: 0;
+  }
+}
+
+/* Respect users who prefer less motion: calm entrance + ambient animations. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

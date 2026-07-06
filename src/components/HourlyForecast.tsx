@@ -40,7 +40,7 @@ export default function HourlyForecast({ forecast, unit }: Props) {
   }
 
   return (
-    <div className="animate-fade-up rounded-3xl border border-white/15 bg-white/10 py-4 shadow-xl backdrop-blur-md">
+    <div className="glass animate-fade-up rounded-3xl py-4">
       <div className="px-6 pb-2 text-xs font-semibold uppercase tracking-widest text-white/60">
         Next 24 hours
       </div>

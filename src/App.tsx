@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Place, Unit } from "./types/weather";
 import { searchCities } from "./lib/api";
-import { backgroundFor, describeWeather } from "./lib/weatherCodes";
+import { backgroundFor, describeWeather, glowFor } from "./lib/weatherCodes";
 import { useWeather } from "./hooks/useWeather";
 import SearchBar from "./components/SearchBar";
 import CurrentWeather from "./components/CurrentWeather";
@@ -9,6 +9,7 @@ import HourlyForecast from "./components/HourlyForecast";
 import DailyForecast from "./components/DailyForecast";
 import LoadingState from "./components/LoadingState";
 import ErrorState from "./components/ErrorState";
+import AmbientEffects from "./components/AmbientEffects";
 
 const DEFAULT_CITY = "San Francisco";
 
@@ -67,21 +68,39 @@ export default function App() {
     }
   }, [place]);
 
-  // Background reflects the current conditions once we have data.
-  let background = "linear-gradient(160deg,#0b1120 0%,#131d38 55%,#25324f 100%)";
-  if (forecast) {
-    const { group } = describeWeather(forecast.current.weather_code);
-    background = backgroundFor(group, forecast.current.is_day === 1);
-  }
+  // Background + ambient effects reflect the current conditions once we have data.
+  const group = forecast
+    ? describeWeather(forecast.current.weather_code).group
+    : "clear";
+  const isDay = forecast ? forecast.current.is_day === 1 : false;
+  const background = forecast
+    ? backgroundFor(group, isDay)
+    : "linear-gradient(165deg,#060a1c 0%,#0f1a3c 45%,#22345f 100%)";
 
   const isLoading = status === "loading" || (status === "idle" && !forecast);
 
   return (
     <div
-      className="min-h-screen w-full text-white transition-[background] duration-1000"
+      className="relative min-h-screen w-full overflow-hidden text-white transition-[background] duration-[1200ms]"
       style={{ background }}
     >
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      {/* Soft radial sky-glow layered over the gradient for depth */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0 transition-[background] duration-[1200ms]"
+        style={{ background: glowFor(group, isDay) }}
+      />
+      {/* Bottom vignette so content grounds nicely and the void reads intentional */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background:
+            "radial-gradient(120vw 70vh at 50% 120%, rgba(0,0,0,0.28), rgba(0,0,0,0) 70%)",
+        }}
+      />
+      {/* Animated weather (clouds, rain, snow, stars, sun) */}
+      {forecast && <AmbientEffects group={group} isDay={isDay} />}
+
+      <div className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         <SearchBar unit={unit} onUnitChange={setUnit} onSelect={load} />
 
         {isLoading && <LoadingState />}

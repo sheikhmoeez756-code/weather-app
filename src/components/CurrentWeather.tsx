@@ -7,8 +7,9 @@ import {
   unitSymbol,
   windDirection,
 } from "../lib/format";
+import { useCountUp } from "../hooks/useCountUp";
 import WeatherIcon from "./WeatherIcon";
-import StatCard from "./StatCard";
+import StatCard, { icons } from "./StatCard";
 
 interface Props {
   place: Place;
@@ -21,17 +22,22 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
   const { label, group } = describeWeather(current.weather_code);
   const isDay = current.is_day === 1;
 
+  const heroTarget = toTemp(current.temperature_2m, unit);
+  const animated = useCountUp(heroTarget);
+
   return (
     <div className="animate-fade-up">
       {/* Hero */}
-      <div className="flex flex-wrap items-center gap-x-10 gap-y-4 px-2 py-8 text-white">
+      <div className="flex flex-wrap items-center gap-x-10 gap-y-4 px-2 py-6 text-white sm:py-10">
         <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold tracking-tight">{place.name}</h1>
+          <h1 className="text-[26px] font-semibold tracking-tight drop-shadow-sm">
+            {place.name}
+          </h1>
           <div className="mt-0.5 text-[15px] text-white/75">
             {[place.admin1, place.country].filter(Boolean).join(", ")}
           </div>
-          <div className="my-2 flex items-start text-[110px] font-extralight leading-none tracking-tighter">
-            {toTemp(current.temperature_2m, unit)}
+          <div className="my-2 flex items-start text-[clamp(88px,17vw,150px)] font-extralight leading-none tracking-tighter drop-shadow-[0_4px_24px_rgba(0,0,0,0.25)]">
+            {Math.round(animated)}
             <span className="mt-3 text-[0.32em] font-light opacity-85">
               {unitSymbol(unit)}
             </span>
@@ -43,8 +49,19 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
             {toTemp(daily.temperature_2m_min[0], unit)}°
           </div>
         </div>
-        <div className="ml-auto drop-shadow-xl">
-          <WeatherIcon group={group} isDay={isDay} size={150} />
+
+        {/* Icon with a soft glow halo behind it */}
+        <div className="relative ml-auto grid place-items-center">
+          <div
+            className="absolute h-52 w-52 rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle,rgba(255,255,255,0.18),rgba(255,255,255,0) 65%)",
+            }}
+          />
+          <div className="relative drop-shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
+            <WeatherIcon group={group} isDay={isDay} size={150} animate />
+          </div>
         </div>
       </div>
 
@@ -53,6 +70,8 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
         <StatCard
           label="Feels like"
           value={`${toTemp(current.apparent_temperature, unit)}${unitSymbol(unit)}`}
+          icon={icons.feels}
+          accent="text-rose-300"
         />
         <StatCard
           label="Humidity"
@@ -64,11 +83,15 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
                 ? "Dry"
                 : "Comfortable"
           }
+          icon={icons.humidity}
+          accent="text-sky-300"
         />
         <StatCard
           label="Wind"
           value={formatWind(current.wind_speed_10m, unit)}
           sub={`From ${windDirection(current.wind_direction_10m)}`}
+          icon={icons.wind}
+          accent="text-teal-200"
         />
         <StatCard
           label="Pressure"
@@ -78,18 +101,34 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
               : `${Math.round(current.pressure_msl)} hPa`
           }
           sub="Sea level"
+          icon={icons.pressure}
+          accent="text-indigo-200"
         />
-        <StatCard label="Sunrise" value={formatTime(daily.sunrise[0])} />
-        <StatCard label="Sunset" value={formatTime(daily.sunset[0])} />
+        <StatCard
+          label="Sunrise"
+          value={formatTime(daily.sunrise[0])}
+          icon={icons.sunrise}
+          accent="text-amber-300"
+        />
+        <StatCard
+          label="Sunset"
+          value={formatTime(daily.sunset[0])}
+          icon={icons.sunset}
+          accent="text-orange-300"
+        />
         <StatCard
           label="Precipitation"
           value={`${current.precipitation} mm`}
           sub="Last hour"
+          icon={icons.drop}
+          accent="text-cyan-300"
         />
         <StatCard
           label="Rain chance"
           value={`${daily.precipitation_probability_max[0] ?? 0}%`}
           sub="Today"
+          icon={icons.umbrella}
+          accent="text-blue-300"
         />
       </div>
     </div>

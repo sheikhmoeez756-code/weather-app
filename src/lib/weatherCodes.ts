@@ -50,18 +50,43 @@ export function describeWeather(code: number): WeatherInfo {
 }
 
 // Background gradient chosen from the current conditions + whether it's day.
+// Multi-stop for depth; a radial "sky glow" is layered on top by the app.
 export function backgroundFor(group: WeatherGroup, isDay: boolean): string {
   if (!isDay) {
-    return "linear-gradient(160deg,#0b1120 0%,#131d38 55%,#25324f 100%)";
+    const night: Record<WeatherGroup, string> = {
+      clear: "linear-gradient(165deg,#060a1c 0%,#0f1a3c 45%,#22345f 100%)",
+      partly: "linear-gradient(165deg,#080c1e 0%,#131d40 48%,#293a63 100%)",
+      cloudy: "linear-gradient(165deg,#0b1120 0%,#1b2740 50%,#33425a 100%)",
+      fog: "linear-gradient(165deg,#0d121d 0%,#232c3b 52%,#414b59 100%)",
+      rain: "linear-gradient(165deg,#080d18 0%,#161f30 50%,#2b3a4f 100%)",
+      snow: "linear-gradient(165deg,#0e1626 0%,#25334c 50%,#48597a 100%)",
+      storm: "linear-gradient(165deg,#04060d 0%,#10131f 50%,#252838 100%)",
+    };
+    return night[group];
   }
-  const map: Record<WeatherGroup, string> = {
-    clear: "linear-gradient(160deg,#2274c4 0%,#4f9ee0 50%,#9fd0f0 100%)",
-    partly: "linear-gradient(160deg,#3a7ab5 0%,#6fa6d4 55%,#b6d6ea 100%)",
-    cloudy: "linear-gradient(160deg,#54687d 0%,#7c93a6 55%,#aebfcb 100%)",
-    fog: "linear-gradient(160deg,#6e7c88 0%,#93a0a9 55%,#bcc6cc 100%)",
-    rain: "linear-gradient(160deg,#38495e 0%,#516579 55%,#75879a 100%)",
-    snow: "linear-gradient(160deg,#728ba0 0%,#9fb4c4 55%,#d3dfe8 100%)",
-    storm: "linear-gradient(160deg,#1e2634 0%,#333e50 55%,#515d70 100%)",
+  const day: Record<WeatherGroup, string> = {
+    clear: "linear-gradient(165deg,#1b6fd0 0%,#3f9ae6 42%,#7ec2ef 78%,#bfe3f7 100%)",
+    partly: "linear-gradient(165deg,#2f74bd 0%,#5f9fd8 46%,#a2cbe8 100%)",
+    cloudy: "linear-gradient(165deg,#4a5f76 0%,#748aa0 52%,#aebfce 100%)",
+    fog: "linear-gradient(165deg,#63717f 0%,#8b99a4 52%,#c1cbd1 100%)",
+    rain: "linear-gradient(165deg,#2d3d52 0%,#48607a 52%,#7f93a8 100%)",
+    snow: "linear-gradient(165deg,#65809a 0%,#93aec4 52%,#d6e2ec 100%)",
+    storm: "linear-gradient(165deg,#161d29 0%,#2c3749 52%,#4a5872 100%)",
   };
-  return map[group];
+  return day[group];
+}
+
+/**
+ * A soft radial "sun/moon glow" layered over the gradient for depth. Returns a
+ * CSS background value positioned toward the top-right (where the icon sits).
+ */
+export function glowFor(group: WeatherGroup, isDay: boolean): string {
+  if (!isDay) {
+    return "radial-gradient(60vw 60vw at 82% -8%, rgba(150,180,235,0.22), rgba(150,180,235,0) 60%)";
+  }
+  const warm =
+    "radial-gradient(58vw 58vw at 84% -6%, rgba(255,236,180,0.55), rgba(255,236,180,0.10) 42%, rgba(255,236,180,0) 68%)";
+  const cool =
+    "radial-gradient(58vw 58vw at 84% -6%, rgba(255,255,255,0.30), rgba(255,255,255,0) 62%)";
+  return group === "clear" || group === "partly" ? warm : cool;
 }

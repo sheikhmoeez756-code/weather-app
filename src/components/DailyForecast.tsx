@@ -19,7 +19,7 @@ export default function DailyForecast({ forecast, unit }: Props) {
   const span = Math.max(1, max - min);
 
   return (
-    <div className="animate-fade-up rounded-3xl border border-white/15 bg-white/10 p-4 shadow-xl backdrop-blur-md">
+    <div className="glass animate-fade-up rounded-3xl p-4">
       <div className="px-2 pb-2 text-xs font-semibold uppercase tracking-widest text-white/60">
         7-day forecast
       </div>
