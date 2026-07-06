@@ -11,6 +11,7 @@ interface Props {
   forecast: Forecast;
   aqi: number | null;
   unit: Unit;
+  stale: boolean;
 }
 
 function uvLabel(uv: number): string {
@@ -27,7 +28,7 @@ function aqiInfo(v: number | null): { label: string; accent: string } {
   return { label: "Hazardous", accent: "text-rose-400" };
 }
 
-export default function CurrentWeather({ place, forecast, aqi, unit }: Props) {
+export default function CurrentWeather({ place, forecast, aqi, unit, stale }: Props) {
   const { current, daily, hourly } = forecast;
   const { label, group } = describeWeather(current.weather_code);
   const isDay = current.is_day === 1;
@@ -109,7 +110,7 @@ export default function CurrentWeather({ place, forecast, aqi, unit }: Props) {
         <StatCard
           label="Air quality"
           value={aqi != null ? String(Math.round(aqi)) : "—"}
-          sub={ai.label}
+          sub={aqi != null ? ai.label : stale ? "Unavailable offline" : "Loading…"}
           icon={icons.air}
           accent={ai.accent}
         />

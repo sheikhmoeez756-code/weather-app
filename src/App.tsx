@@ -47,7 +47,8 @@ export default function App() {
   const [saved, setSaved] = useState<Place[]>(readSaved);
   const [note, setNote] = useState<string | null>(null);
   const noteTimer = useRef<ReturnType<typeof setTimeout>>();
-  const { status, place, forecast, aqi, error, load, retry } = useWeather(readPlace());
+  const { status, place, forecast, aqi, error, stale, updatedAt, load, retry } =
+    useWeather(readPlace());
   const [selectedDay, setSelectedDay] = useState(0);
 
   // On first load with no saved city, fall back to a sensible default.
@@ -207,13 +208,32 @@ export default function App() {
           </div>
         )}
 
+        {/* Offline notice: shown when displaying cached data */}
+        {stale && (
+          <div className="mt-3 flex items-center gap-2 rounded-2xl border border-amber-300/30 bg-amber-400/15 px-4 py-2.5 text-sm text-amber-50 backdrop-blur-md">
+            <span aria-hidden="true">📴</span>
+            <span>
+              You're offline — showing the last saved weather
+              {updatedAt
+                ? ` (updated ${new Date(updatedAt).toLocaleString([], {
+                    month: "short",
+                    day: "numeric",
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })})`
+                : ""}
+              .
+            </span>
+          </div>
+        )}
+
         {isLoading && <LoadingSkeleton />}
 
         {status === "error" && error && <ErrorState message={error} onRetry={retry} />}
 
         {status === "success" && forecast && place && (
           <div className="mt-2 flex flex-col gap-4">
-            <CurrentWeather place={place} forecast={forecast} aqi={aqi} unit={unit} />
+            <CurrentWeather place={place} forecast={forecast} aqi={aqi} unit={unit} stale={stale} />
             <HourlyForecast forecast={forecast} unit={unit} dayIndex={selectedDay} />
             <SunArc
               sunrise={forecast.daily.sunrise[0]}
