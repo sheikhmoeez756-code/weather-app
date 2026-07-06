@@ -1,19 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Place, Unit } from "./types/weather";
-import { searchCities } from "./lib/api";
+import { reverseGeocode, searchCities } from "./lib/api";
 import { backgroundFor, describeWeather, glowFor } from "./lib/weatherCodes";
 import { useWeather } from "./hooks/useWeather";
 import SearchBar from "./components/SearchBar";
 import CurrentWeather from "./components/CurrentWeather";
 import HourlyForecast from "./components/HourlyForecast";
 import DailyForecast from "./components/DailyForecast";
+import SunArc from "./components/SunArc";
 import LoadingState from "./components/LoadingState";
 import ErrorState from "./components/ErrorState";
 import AmbientEffects from "./components/AmbientEffects";
 
 const DEFAULT_CITY = "San Francisco";
 
-// ── Small localStorage helpers (safe if storage is unavailable) ──────────
+// ── localStorage helpers (safe if storage is unavailable) ────────────────
 function readPlace(): Place | null {
   try {
     const raw = localStorage.getItem("wx.place");
@@ -24,16 +25,28 @@ function readPlace(): Place | null {
 }
 function readUnit(): Unit {
   try {
-    return localStorage.getItem("wx.unit") === "fahrenheit"
-      ? "fahrenheit"
-      : "celsius";
+    return localStorage.getItem("wx.unit") === "fahrenheit" ? "fahrenheit" : "celsius";
   } catch {
     return "celsius";
   }
 }
+function readSaved(): Place[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem("wx.saved") || "[]");
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+// Identity for a place, tolerant of tiny coordinate differences.
+const keyOf = (p: Place) => `${Math.round(p.latitude * 100)},${Math.round(p.longitude * 100)}`;
 
 export default function App() {
   const [unit, setUnit] = useState<Unit>(readUnit);
+  const [saved, setSaved] = useState<Place[]>(readSaved);
+  const [note, setNote] = useState<string | null>(null);
+  const noteTimer = useRef<ReturnType<typeof setTimeout>>();
   const { status, place, forecast, error, load, retry } = useWeather(readPlace());
 
   // On first load with no saved city, fall back to a sensible default.
@@ -51,7 +64,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Persist the chosen unit and the last-viewed city.
+  // Persist unit, last-viewed city, and saved list.
   useEffect(() => {
     try {
       localStorage.setItem("wx.unit", unit);
@@ -68,10 +81,51 @@ export default function App() {
     }
   }, [place]);
 
+  function persistSaved(list: Place[]) {
+    setSaved(list);
+    try {
+      localStorage.setItem("wx.saved", JSON.stringify(list));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function toast(message: string) {
+    clearTimeout(noteTimer.current);
+    setNote(message);
+    noteTimer.current = setTimeout(() => setNote(null), 3500);
+  }
+
+  const isSaved = place ? saved.some((s) => keyOf(s) === keyOf(place)) : false;
+
+  function toggleSave() {
+    if (!place) return;
+    if (isSaved) {
+      persistSaved(saved.filter((s) => keyOf(s) !== keyOf(place)));
+      toast(`Removed ${place.name}`);
+    } else {
+      persistSaved(saved.concat([place]));
+      toast(`Saved ${place.name}`);
+    }
+  }
+
+  function onGeolocate() {
+    if (!navigator.geolocation) {
+      toast("Location isn't available in this browser");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const p = await reverseGeocode(pos.coords.latitude, pos.coords.longitude);
+        load(p);
+      },
+      () => toast("Location access denied — search for a city instead"),
+      { timeout: 8000, maximumAge: 600000 },
+    );
+  }
+
   // Background + ambient effects reflect the current conditions once we have data.
-  const group = forecast
-    ? describeWeather(forecast.current.weather_code).group
-    : "clear";
+  const group = forecast ? describeWeather(forecast.current.weather_code).group : "clear";
   const isDay = forecast ? forecast.current.is_day === 1 : false;
   const background = forecast
     ? backgroundFor(group, isDay)
@@ -84,12 +138,10 @@ export default function App() {
       className="relative min-h-screen w-full overflow-hidden text-white transition-[background] duration-[1200ms]"
       style={{ background }}
     >
-      {/* Soft radial sky-glow layered over the gradient for depth */}
       <div
         className="pointer-events-none fixed inset-0 z-0 transition-[background] duration-[1200ms]"
         style={{ background: glowFor(group, isDay) }}
       />
-      {/* Bottom vignette so content grounds nicely and the void reads intentional */}
       <div
         className="pointer-events-none fixed inset-0 z-0"
         style={{
@@ -97,22 +149,67 @@ export default function App() {
             "radial-gradient(120vw 70vh at 50% 120%, rgba(0,0,0,0.28), rgba(0,0,0,0) 70%)",
         }}
       />
-      {/* Animated weather (clouds, rain, snow, stars, sun) */}
       {forecast && <AmbientEffects group={group} isDay={isDay} />}
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-        <SearchBar unit={unit} onUnitChange={setUnit} onSelect={load} />
+        <SearchBar
+          unit={unit}
+          onUnitChange={setUnit}
+          onSelect={load}
+          onGeolocate={onGeolocate}
+          canSave={!!place}
+          isSaved={isSaved}
+          onToggleSave={toggleSave}
+        />
+
+        {/* Saved-city chips */}
+        {saved.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {saved.map((s) => {
+              const active = place && keyOf(s) === keyOf(place);
+              return (
+                <div
+                  key={keyOf(s)}
+                  onClick={() => load(s)}
+                  className={`flex cursor-pointer items-center gap-2 rounded-full border py-1.5 pl-4 pr-2 text-sm font-medium backdrop-blur-md transition active:scale-95 ${
+                    active
+                      ? "border-white/50 bg-white/25"
+                      : "border-white/20 bg-white/10 hover:bg-white/20"
+                  }`}
+                >
+                  <span>{s.name}</span>
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      persistSaved(saved.filter((x) => keyOf(x) !== keyOf(s)));
+                    }}
+                    title="Remove"
+                    className="flex h-5 w-5 items-center justify-center rounded-full opacity-60 transition hover:bg-white/20 hover:opacity-100"
+                  >
+                    <svg width="10" height="10" viewBox="0 0 12 12">
+                      <line x1="2" y1="2" x2="10" y2="10" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" />
+                      <line x1="10" y1="2" x2="2" y2="10" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {isLoading && <LoadingState />}
 
-        {status === "error" && error && (
-          <ErrorState message={error} onRetry={retry} />
-        )}
+        {status === "error" && error && <ErrorState message={error} onRetry={retry} />}
 
         {status === "success" && forecast && place && (
           <div className="mt-2 flex flex-col gap-4">
             <CurrentWeather place={place} forecast={forecast} unit={unit} />
             <HourlyForecast forecast={forecast} unit={unit} />
+            <SunArc
+              sunrise={forecast.daily.sunrise[0]}
+              sunset={forecast.daily.sunset[0]}
+              currentTime={forecast.current.time}
+            />
             <DailyForecast forecast={forecast} unit={unit} />
             <div className="py-4 text-center text-xs text-white/55">
               Live data from Open-Meteo · Times shown in {forecast.timezone}
@@ -120,6 +217,13 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {/* Transient toast */}
+      {note && (
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-fade-up whitespace-nowrap rounded-full border border-white/20 bg-slate-900/90 px-5 py-2.5 text-sm font-medium shadow-2xl backdrop-blur-xl">
+          {note}
+        </div>
+      )}
     </div>
   );
 }

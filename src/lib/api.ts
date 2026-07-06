@@ -29,6 +29,36 @@ export async function searchCities(query: string): Promise<Place[]> {
   );
 }
 
+/** Turn raw coordinates (from the browser) into a named Place. */
+export async function reverseGeocode(lat: number, lon: number): Promise<Place> {
+  const id = Math.round(lat * 100) * 100000 + Math.round(lon * 100);
+  const fallback: Place = {
+    id,
+    name: "My location",
+    country: "",
+    admin1: "",
+    latitude: lat,
+    longitude: lon,
+  };
+  try {
+    const r = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,
+    );
+    if (!r.ok) return fallback;
+    const j = await r.json();
+    return {
+      id,
+      name: j.city || j.locality || "My location",
+      country: j.countryName || "",
+      admin1: j.principalSubdivision || "",
+      latitude: lat,
+      longitude: lon,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 /** Fetch the full forecast for a place. */
 export async function fetchForecast(place: Place): Promise<Forecast> {
   const params = new URLSearchParams({
