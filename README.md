@@ -5,13 +5,22 @@ and a 7-day forecast for any city in the world. Built with **React**,
 **TypeScript**, and **Tailwind CSS**, powered by the free
 [Open-Meteo](https://open-meteo.com/) API (no API key required).
 
+**🌍 Live demo:** https://sheikhmoeez756-code.github.io/weather-app/
+
+![Weather app screenshot](docs/screenshot.png)
+
 ## Features
 
 - 🔍 **City search** with live autocomplete
-- 🌡️ Current temperature, "feels like", humidity, wind, pressure, and more
-- 🕒 **24-hour** hourly forecast
-- 📅 **7-day** forecast with temperature-range bars
-- 🎨 Background that adapts to the weather and time of day
+- 📍 **Use my location** (geolocation) + **saved cities**
+- 🌡️ Current temperature, "feels like", humidity, wind, pressure
+- 🌫️ **Air quality (AQI)**, **UV index**, and **visibility**
+- 🕒 **24-hour** hourly forecast — tap any day to see *its* hours
+- 📅 **7-day** forecast with temperature-colored bars + a "now" marker
+- 🌅 **Sunrise / sunset arc** with daylight length
+- 🎬 Animated background that adapts to the weather and time of day
+- 🕐 Live local-time clock for the searched city
+- 📱 **Installable** (PWA) — add it to your phone's home screen
 - 🔄 **°C / °F** toggle — your choice and last city are remembered
 
 ## Getting started

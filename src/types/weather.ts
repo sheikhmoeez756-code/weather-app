@@ -32,6 +32,8 @@ export interface Forecast {
     weather_code: number[];
     precipitation_probability: number[];
     is_day: number[];
+    uv_index: number[];
+    visibility: number[];
   };
   daily: {
     time: string[];

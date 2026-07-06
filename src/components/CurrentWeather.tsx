@@ -1,12 +1,6 @@
 import type { Forecast, Place, Unit } from "../types/weather";
 import { describeWeather } from "../lib/weatherCodes";
-import {
-  formatTime,
-  formatWind,
-  toTemp,
-  unitSymbol,
-  windDirection,
-} from "../lib/format";
+import { formatWind, toTemp, unitSymbol, windDirection } from "../lib/format";
 import { useCountUp } from "../hooks/useCountUp";
 import WeatherIcon from "./WeatherIcon";
 import StatCard, { icons } from "./StatCard";
@@ -15,16 +9,37 @@ import LocalTime from "./LocalTime";
 interface Props {
   place: Place;
   forecast: Forecast;
+  aqi: number | null;
   unit: Unit;
 }
 
-export default function CurrentWeather({ place, forecast, unit }: Props) {
-  const { current, daily } = forecast;
+function uvLabel(uv: number): string {
+  return uv < 3 ? "Low" : uv < 6 ? "Moderate" : uv < 8 ? "High" : uv < 11 ? "Very high" : "Extreme";
+}
+
+function aqiInfo(v: number | null): { label: string; accent: string } {
+  if (v == null) return { label: "Loading…", accent: "text-white/70" };
+  if (v <= 50) return { label: "Good", accent: "text-green-300" };
+  if (v <= 100) return { label: "Moderate", accent: "text-yellow-300" };
+  if (v <= 150) return { label: "Sensitive groups", accent: "text-orange-300" };
+  if (v <= 200) return { label: "Unhealthy", accent: "text-red-300" };
+  if (v <= 300) return { label: "Very unhealthy", accent: "text-purple-300" };
+  return { label: "Hazardous", accent: "text-rose-400" };
+}
+
+export default function CurrentWeather({ place, forecast, aqi, unit }: Props) {
+  const { current, daily, hourly } = forecast;
   const { label, group } = describeWeather(current.weather_code);
   const isDay = current.is_day === 1;
 
   const heroTarget = toTemp(current.temperature_2m, unit);
   const animated = useCountUp(heroTarget);
+
+  // Current-hour values for UV and visibility.
+  const hourIndex = Math.max(0, hourly.time.findIndex((t) => t > current.time) - 1);
+  const uv = hourly.uv_index?.[hourIndex];
+  const visM = hourly.visibility?.[hourIndex];
+  const ai = aqiInfo(aqi);
 
   return (
     <div className="animate-fade-up">
@@ -72,12 +87,6 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
       {/* Stat grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <StatCard
-          label="Feels like"
-          value={`${toTemp(current.apparent_temperature, unit)}${unitSymbol(unit)}`}
-          icon={icons.feels}
-          accent="text-rose-300"
-        />
-        <StatCard
           label="Humidity"
           value={`${Math.round(current.relative_humidity_2m)}%`}
           sub={
@@ -98,6 +107,33 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
           accent="text-teal-200"
         />
         <StatCard
+          label="Air quality"
+          value={aqi != null ? String(Math.round(aqi)) : "—"}
+          sub={ai.label}
+          icon={icons.air}
+          accent={ai.accent}
+        />
+        <StatCard
+          label="UV index"
+          value={uv != null ? String(Math.round(uv * 10) / 10) : "—"}
+          sub={uv != null ? uvLabel(uv) : ""}
+          icon={icons.uv}
+          accent="text-amber-300"
+        />
+        <StatCard
+          label="Visibility"
+          value={
+            visM != null
+              ? unit === "fahrenheit"
+                ? `${Math.round(visM / 1609.34)} mi`
+                : `${Math.round(visM / 1000)} km`
+              : "—"
+          }
+          sub={visM != null ? (visM >= 10000 ? "Perfectly clear" : visM >= 4000 ? "Moderate" : "Low") : ""}
+          icon={icons.eye}
+          accent="text-indigo-200"
+        />
+        <StatCard
           label="Pressure"
           value={
             unit === "fahrenheit"
@@ -109,16 +145,11 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
           accent="text-indigo-200"
         />
         <StatCard
-          label="Sunrise"
-          value={formatTime(daily.sunrise[0])}
-          icon={icons.sunrise}
-          accent="text-amber-300"
-        />
-        <StatCard
-          label="Sunset"
-          value={formatTime(daily.sunset[0])}
-          icon={icons.sunset}
-          accent="text-orange-300"
+          label="Rain chance"
+          value={`${daily.precipitation_probability_max[0] ?? 0}%`}
+          sub="Today"
+          icon={icons.umbrella}
+          accent="text-blue-300"
         />
         <StatCard
           label="Precipitation"
@@ -126,13 +157,6 @@ export default function CurrentWeather({ place, forecast, unit }: Props) {
           sub="Last hour"
           icon={icons.drop}
           accent="text-cyan-300"
-        />
-        <StatCard
-          label="Rain chance"
-          value={`${daily.precipitation_probability_max[0] ?? 0}%`}
-          sub="Today"
-          icon={icons.umbrella}
-          accent="text-blue-300"
         />
       </div>
     </div>

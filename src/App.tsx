@@ -8,7 +8,7 @@ import CurrentWeather from "./components/CurrentWeather";
 import HourlyForecast from "./components/HourlyForecast";
 import DailyForecast from "./components/DailyForecast";
 import SunArc from "./components/SunArc";
-import LoadingState from "./components/LoadingState";
+import LoadingSkeleton from "./components/LoadingSkeleton";
 import ErrorState from "./components/ErrorState";
 import AmbientEffects from "./components/AmbientEffects";
 
@@ -47,7 +47,8 @@ export default function App() {
   const [saved, setSaved] = useState<Place[]>(readSaved);
   const [note, setNote] = useState<string | null>(null);
   const noteTimer = useRef<ReturnType<typeof setTimeout>>();
-  const { status, place, forecast, error, load, retry } = useWeather(readPlace());
+  const { status, place, forecast, aqi, error, load, retry } = useWeather(readPlace());
+  const [selectedDay, setSelectedDay] = useState(0);
 
   // On first load with no saved city, fall back to a sensible default.
   useEffect(() => {
@@ -73,6 +74,7 @@ export default function App() {
     }
   }, [unit]);
   useEffect(() => {
+    setSelectedDay(0); // reset to "today" whenever the city changes
     if (!place) return;
     try {
       localStorage.setItem("wx.place", JSON.stringify(place));
@@ -197,20 +199,25 @@ export default function App() {
           </div>
         )}
 
-        {isLoading && <LoadingState />}
+        {isLoading && <LoadingSkeleton />}
 
         {status === "error" && error && <ErrorState message={error} onRetry={retry} />}
 
         {status === "success" && forecast && place && (
           <div className="mt-2 flex flex-col gap-4">
-            <CurrentWeather place={place} forecast={forecast} unit={unit} />
-            <HourlyForecast forecast={forecast} unit={unit} />
+            <CurrentWeather place={place} forecast={forecast} aqi={aqi} unit={unit} />
+            <HourlyForecast forecast={forecast} unit={unit} dayIndex={selectedDay} />
             <SunArc
               sunrise={forecast.daily.sunrise[0]}
               sunset={forecast.daily.sunset[0]}
               currentTime={forecast.current.time}
             />
-            <DailyForecast forecast={forecast} unit={unit} />
+            <DailyForecast
+              forecast={forecast}
+              unit={unit}
+              selectedDay={selectedDay}
+              onSelectDay={setSelectedDay}
+            />
             <div className="py-4 text-center text-xs text-white/55">
               Live data from Open-Meteo · Times shown in {forecast.timezone}
             </div>

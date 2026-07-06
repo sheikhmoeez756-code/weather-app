@@ -66,7 +66,8 @@ export async function fetchForecast(place: Place): Promise<Forecast> {
     longitude: String(place.longitude),
     current:
       "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m",
-    hourly: "temperature_2m,weather_code,precipitation_probability,is_day",
+    hourly:
+      "temperature_2m,weather_code,precipitation_probability,is_day,uv_index,visibility",
     daily:
       "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max",
     timezone: "auto",
@@ -79,4 +80,25 @@ export async function fetchForecast(place: Place): Promise<Forecast> {
     throw new Error("Incomplete forecast data");
   }
   return data as Forecast;
+}
+
+const AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality";
+
+/** Fetch the current US Air Quality Index. Returns null on any failure. */
+export async function fetchAirQuality(place: Place): Promise<number | null> {
+  try {
+    const params = new URLSearchParams({
+      latitude: String(place.latitude),
+      longitude: String(place.longitude),
+      current: "us_aqi",
+      timezone: "auto",
+    });
+    const res = await fetch(`${AIR_QUALITY_URL}?${params}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const value = data?.current?.us_aqi;
+    return typeof value === "number" ? value : null;
+  } catch {
+    return null;
+  }
 }

@@ -79,4 +79,21 @@ export const icons = {
       <path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v7a2.5 2.5 0 0 0 5 0" {...stroke} />
     </svg>
   ),
+  uv: (
+    <svg {...s}>
+      <circle cx="12" cy="12" r="4" {...stroke} />
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19" {...stroke} />
+    </svg>
+  ),
+  eye: (
+    <svg {...s}>
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" {...stroke} />
+      <circle cx="12" cy="12" r="2.5" {...stroke} />
+    </svg>
+  ),
+  air: (
+    <svg {...s}>
+      <path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 12h15a2.5 2.5 0 1 1-2.5 2.5M3 16h9a2 2 0 1 1-2 2" {...stroke} />
+    </svg>
+  ),
 };

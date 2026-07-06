@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Forecast, Place } from "../types/weather";
-import { fetchForecast } from "../lib/api";
+import { fetchAirQuality, fetchForecast } from "../lib/api";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -8,6 +8,7 @@ interface WeatherState {
   status: Status;
   place: Place | null;
   forecast: Forecast | null;
+  aqi: number | null;
   error: string | null;
   load: (place: Place) => void;
   retry: () => void;
@@ -24,6 +25,7 @@ export function useWeather(initialPlace: Place | null): WeatherState {
   const [status, setStatus] = useState<Status>(initialPlace ? "loading" : "idle");
   const [place, setPlace] = useState<Place | null>(initialPlace);
   const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [aqi, setAqi] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [requestId, setRequestId] = useState(0);
 
@@ -41,6 +43,7 @@ export function useWeather(initialPlace: Place | null): WeatherState {
     let active = true;
     setStatus("loading");
     setError(null);
+    setAqi(null);
 
     fetchForecast(place)
       .then((data) => {
@@ -54,11 +57,16 @@ export function useWeather(initialPlace: Place | null): WeatherState {
         setStatus("error");
       });
 
+    // Air quality is a separate, optional feed — it never blocks the forecast.
+    fetchAirQuality(place).then((value) => {
+      if (active) setAqi(value);
+    });
+
     return () => {
       active = false;
     };
     // requestId lets retry()/load() re-trigger even for the same place object.
   }, [place, requestId]);
 
-  return { status, place, forecast, error, load, retry };
+  return { status, place, forecast, aqi, error, load, retry };
 }
