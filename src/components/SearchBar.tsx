@@ -60,8 +60,8 @@ export default function SearchBar({
   const noMatches = !searching && results.length === 0 && query.trim().length >= 2;
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="relative min-w-[220px] flex-1">
+    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+      <div className="relative w-full min-w-0 sm:w-auto sm:flex-1">
         <svg
           className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 opacity-60"
           width="17"

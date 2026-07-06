@@ -52,23 +52,23 @@ export default function DailyForecast({ forecast, unit, selectedDay, onSelectDay
           <button
             key={date}
             onClick={() => onSelectDay(i)}
-            className={`flex w-full items-center gap-3 rounded-xl px-2 text-left transition ${
+            className={`flex w-full items-center gap-2 rounded-xl px-1.5 text-left transition sm:gap-3 sm:px-2 ${
               i === 0 ? "pb-2.5 pt-6" : "py-2.5"
             } ${active ? "bg-white/15" : "hover:bg-white/10"}`}
           >
-            <div className="w-14 flex-none text-[15px] font-semibold text-white">
+            <div className="w-11 flex-none text-[14px] font-semibold text-white sm:w-14 sm:text-[15px]">
               {i === 0 ? "Today" : weekday(date)}
             </div>
             <div className="flex-none">
               <WeatherIcon group={group} size={30} />
             </div>
-            <div className="w-9 flex-none text-center text-xs text-sky-200/85">
+            <div className="w-8 flex-none text-center text-[11px] text-sky-200/85 sm:w-9 sm:text-xs">
               {probability >= 5 ? `${probability}%` : ""}
             </div>
-            <div className="w-9 flex-none text-right text-[15px] font-medium text-white/70">
+            <div className="w-7 flex-none text-right text-[14px] font-medium text-white/70 sm:w-9 sm:text-[15px]">
               {toTemp(lo, unit)}°
             </div>
-            <div className="relative h-2 min-w-[60px] flex-1 rounded-full bg-white/15">
+            <div className="relative h-2 min-w-[36px] flex-1 rounded-full bg-white/15 sm:min-w-[60px]">
               <div
                 className="absolute inset-y-0 rounded-full"
                 style={{ left: `${left}%`, width: `${width}%`, background: gradient }}
@@ -88,7 +88,7 @@ export default function DailyForecast({ forecast, unit, selectedDay, onSelectDay
                 </>
               )}
             </div>
-            <div className="w-9 flex-none text-right text-[15px] font-semibold text-white">
+            <div className="w-7 flex-none text-right text-[14px] font-semibold text-white sm:w-9 sm:text-[15px]">
               {toTemp(hi, unit)}°
             </div>
           </button>

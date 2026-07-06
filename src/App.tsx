@@ -153,7 +153,15 @@ export default function App() {
       />
       {forecast && <AmbientEffects group={group} isDay={isDay} />}
 
-      <div className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <div
+        className="relative z-10 mx-auto max-w-5xl"
+        style={{
+          paddingTop: "max(1.5rem, env(safe-area-inset-top))",
+          paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
+          paddingLeft: "max(1rem, env(safe-area-inset-left))",
+          paddingRight: "max(1rem, env(safe-area-inset-right))",
+        }}
+      >
         <SearchBar
           unit={unit}
           onUnitChange={setUnit}
@@ -227,7 +235,10 @@ export default function App() {
 
       {/* Transient toast */}
       {note && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-fade-up whitespace-nowrap rounded-full border border-white/20 bg-slate-900/90 px-5 py-2.5 text-sm font-medium shadow-2xl backdrop-blur-xl">
+        <div
+          className="fixed left-1/2 z-50 -translate-x-1/2 animate-fade-up whitespace-nowrap rounded-full border border-white/20 bg-slate-900/90 px-5 py-2.5 text-sm font-medium shadow-2xl backdrop-blur-xl"
+          style={{ bottom: "max(1.5rem, env(safe-area-inset-bottom))" }}
+        >
           {note}
         </div>
       )}

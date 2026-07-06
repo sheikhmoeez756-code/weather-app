@@ -9,6 +9,12 @@ body,
   margin: 0;
 }
 
+/* Never allow a sideways scroll on mobile, whatever the content does. */
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   font-family: "Inter", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
