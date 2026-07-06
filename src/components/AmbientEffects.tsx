@@ -174,13 +174,27 @@ export default function AmbientEffects({ group, isDay }: Props) {
       }
     }
 
-    // ── Lightning flash ──
+    // ── Lightning: a soft bluish flash from the top of the sky, plus a fainter,
+    //    offset second flicker so storms feel alive rather than strobing white. ──
     if (group === "storm") {
       out.push(
         <div
           key="flash"
-          className="absolute inset-0 bg-white"
-          style={{ animation: "wx-flash 8s infinite" }}
+          className="absolute inset-x-0 top-0 h-[65vh]"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(220,230,255,0.9) 0%, rgba(200,215,255,0.35) 32%, rgba(200,215,255,0) 62%)",
+            animation: "wx-flash 7s infinite",
+          }}
+        />,
+        <div
+          key="flash2"
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(70vw 40vh at 70% 8%, rgba(230,238,255,0.6), rgba(230,238,255,0) 60%)",
+            animation: "wx-flash 7s 2.6s infinite",
+          }}
         />,
       );
     }
