@@ -33,7 +33,12 @@ export default function DailyForecast({ forecast, unit }: Props) {
         // Segment position on the shared scale; colored by actual temperature.
         const left = ((lo - min) / span) * 100;
         const width = Math.max(6, ((hi - lo) / span) * 100);
-        const gradient = `linear-gradient(90deg, ${temperatureColor(lo)}, ${temperatureColor(hi)})`;
+        // Sample several points so the bar follows the true color scale.
+        const stops = Array.from({ length: 5 }, (_, k) => {
+          const f = k / 4;
+          return `${temperatureColor(lo + (hi - lo) * f)} ${f * 100}%`;
+        }).join(", ");
+        const gradient = `linear-gradient(90deg, ${stops})`;
 
         // "Now" marker for today, positioned on the same shared scale.
         const nowPos =

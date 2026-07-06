@@ -1,13 +1,16 @@
-// Maps an absolute temperature (°C) to a color on a cold→hot scale. Used so the
-// 7-day bars can be fully filled yet still convey how warm each day is.
+// Maps an absolute temperature (°C) to a color on a cold→hot scale.
+// Cold is blue; it warms through a neutral crossover into amber/orange/red,
+// deliberately avoiding a muddy blue→yellow green blend.
 const STOPS: [number, [number, number, number]][] = [
-  [-10, [79, 110, 216]], // deep blue
-  [0, [91, 141, 239]], // blue
-  [10, [56, 189, 248]], // sky
-  [18, [52, 211, 153]], // teal-green
-  [24, [250, 204, 21]], // amber
-  [30, [251, 146, 60]], // orange
-  [38, [239, 68, 68]], // red
+  [-15, [30, 58, 138]], // deep blue
+  [-5, [37, 99, 235]], // blue
+  [5, [59, 130, 246]], // blue
+  [13, [56, 189, 248]], // sky blue
+  [19, [125, 211, 252]], // light blue
+  [22, [226, 232, 240]], // neutral crossover (keeps cool→warm clean)
+  [26, [250, 204, 21]], // amber
+  [32, [249, 115, 22]], // orange
+  [40, [239, 68, 68]], // red
 ];
 
 function lerp(a: number, b: number, t: number): number {
